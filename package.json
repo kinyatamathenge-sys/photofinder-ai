@@ -2,8 +2,6 @@
   "name": "photofinder-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "Privacy-conscious reverse image search web app",
-  "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
