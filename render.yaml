@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: photofinder-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: GOOGLE_APPLICATION_CREDENTIALS_JSON
+        sync: false
