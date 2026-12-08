@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>PhotoFinder AI — Public Image Search</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#a8b6ca;--accent:#70e1c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182c42,var(--bg) 60%);color:#f3f7fb;font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{width:min(900px,92%);margin:48px auto}.brand{color:var(--accent);font-weight:800;letter-spacing:.12em;font-size:.8rem}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.05;margin:.5rem 0}p{color:var(--muted)}
+.panel{background:#121d30eF;border:1px solid var(--line);border-radius:22px;padding:24px;margin:24px 0;box-shadow:0 18px 60px #0005}
+.upload{display:grid;place-items:center;min-height:170px;border:2px dashed #49617e;border-radius:16px;padding:22px;text-align:center;cursor:pointer}
+input[type=file]{max-width:100%;margin-top:12px}button,.link{background:var(--accent);color:#092019;border:0;border-radius:12px;padding:12px 18px;font-weight:750;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#26364f;color:#eff6ff}
+#preview{display:none;max-width:100%;max-height:380px;border-radius:14px;margin:18px auto}
+.status{padding:12px 14px;border-radius:12px;background:#0b1525;color:#c9d7e8;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.provider{border:1px solid var(--line);border-radius:14px;padding:15px;background:#0d1728}
+.provider p{font-size:.9rem;margin:.35rem 0 1rem}.provider a{color:var(--accent)}
+.small{font-size:.88rem}.warning{border-left:3px solid #e9b65f;padding-left:14px}
+footer{color:#8393aa;font-size:.82rem;margin:30px 0}
+</style></head>
+<body><main>
+<div class="brand">PHOTOFINDER AI</div>
+<h1>Find where an image may appear publicly.</h1>
+<p>Upload a photo to preview it, check for a face locally where your browser supports it, and open public reverse-image search services.</p>
+<section class="panel">
+<label class="upload" for="photo"><strong>Choose a photo</strong><span class="small">JPG, PNG or WEBP · processed in this browser for preview</span><input id="photo" type="file" accept="image/*"></label>
+<img id="preview" alt="Selected photo preview">
+<div id="status" class="status" role="status">No photo selected yet.</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+<button id="check" disabled>Check for a face</button><button id="clear" class="secondary" disabled>Clear photo</button>
+</div>
+</section>
+<section class="panel">
+<h2>Public image search</h2>
+<p>These services may help find publicly indexed copies or visually similar images. For privacy and technical reasons, this page does not silently upload your photo to them. Open a service and submit the image there yourself.</p>
+<div class="grid">
+<div class="provider"><strong>Google Lens</strong><p>Visual matches and pages indexed by Google.</p><a href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">Open Google Lens ↗</a></div>
+<div class="provider"><strong>TinEye</strong><p>Reverse image search for matching or altered copies.</p><a href="https:// tineye.com/" target="_blank" rel="noopener noreferrer">Open TinEye ↗</a></div>
+<div class="provider"><strong>Yandex Images</strong><p>Similar-image search.</p><a href="https://yandex.com/images/" target="_blank" rel="noopener noreferrer">Open Yandex Images ↗</a></div>
+<div class="provider"><strong>Bing Visual Search</strong><p>Visual search availability and features may vary.</p><a href="https://www.bing.com/visualsearch" target="_blank" rel="noopener noreferrer">Open Bing Visual Search ↗</a></div>
+</div>
+</section>
+<section class="panel">
+<h2>What this version can and cannot do</h2>
+<p><strong>Face detection</strong> can report whether a face-like region is present if the browser supports its built-in detector. It does not identify the person or compare their identity.</p>
+<p class="warning">It cannot search private accounts, private posts, deleted content, or bypass platform privacy controls. A public search cannot prove that a face has never been posted online. No automatic all-platform search is active in this starter version; that requires supported APIs, server-side integration and credentials.</p>
+</section>
+<footer>PhotoFinder AI · Privacy-first starter · Your selected image is not uploaded by this page.</footer>
+</main>
+<script>
+const fileInput=document.getElementById('photo'),preview=document.getElementById('preview'),statusBox=document.getElementById('status'),check=document.getElementById('check'),clear=document.getElementById('clear');
+let currentUrl=null;
+fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;if(!f.type.startsWith('image/')){statusBox.textContent='Please choose an image file.';return;}if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(f);preview.src=currentUrl;preview.style.display='block';check.disabled=false;clear.disabled=false;statusBox.textContent='Photo ready. It is only previewed locally in this browser.';});
+check.addEventListener('click',async()=>{if(!preview.src)return; if(!('FaceDetector' in window)){statusBox.textContent='Face detection is not supported by this browser. You can still use the public image-search links below.';return;}try{const detector=new FaceDetector({fastMode:true,maxDetectedFaces:10});const faces=await detector.detect(preview);statusBox.textContent=faces.length?('Detected '+faces.length+' face region(s). This is detection only—not identity recognition.'):'No face regions detected.';}catch(e){statusBox.textContent='Face detection could not run in this browser. No image was uploaded.';}});
+clear.addEventListener('click',()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;preview.removeAttribute('src');preview.style.display='none';fileInput.value='';check.disabled=true;clear.disabled=true;statusBox.textContent='No photo selected yet.';});
+</script></body></html>
